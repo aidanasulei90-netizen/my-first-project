@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <title>Сандар Ойыны</title>
+    <style>
+        body {
+            background-color: white;
+            font-family: "Times New Roman", Times, serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* Навигация */
+        .nav-buttons {
+            position: absolute;
+            top: 20px;
+            width: 90%;
+            display: flex;
+            justify-content: space-between;
+            z-index: 10;
+        }
+
+        .btn-nav {
+            font-size: 50px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 10px;
+        }
+
+        /* Ойын алаңы */
+        .game-container {
+            text-align: center;
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .number-line {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 40px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .num-item {
+            font-size: 55px;
+            font-weight: bold;
+            min-width: 70px;
+        }
+
+        input {
+            width: 70px;
+            font-size: 50px;
+            font-family: "Times New Roman";
+            text-align: center;
+            border: none;
+            border-bottom: 5px solid #ff4d4d;
+            color: #ff4d4d;
+            outline: none;
+            background: transparent;
+        }
+
+        /* Себет пен Алма аймағы */
+        .basket-area {
+            position: relative;
+            width: 450px; 
+            height: 350px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .basket-img {
+            width: 400px; /* Себет үлкенірек */
+            position: absolute;
+            bottom: 0;
+            z-index: 1; /* Себет артта */
+        }
+
+        .apples-img {
+            width: 150px; /* 3 алма бейнеленген сурет */
+            position: absolute;
+            bottom: 210px; /* Себеттің бетіне (алдына) қою */
+            z-index: 2; /* Алмалар себеттің алдында */
+            display: none;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .check-btn {
+            background-color: #28a745;
+            color: white;
+            padding: 15px 70px;
+            font-size: 28px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-top: 30px;
+            font-family: "Times New Roman";
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .check-btn:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="nav-buttons">
+        <button class="btn-nav" onclick="location.href='page1.html'">⬅️</button>
+        <button class="btn-nav" onclick="refreshGame()">🔄</button>
+    </div>
+
+    <div class="game-container">
+        <h1 id="status-text" style="font-size: 35px;">Түсіп қалған сандарды жаз</h1>
+        
+        <div class="number-line" id="numberLine"></div>
+
+        <div class="basket-area">
+            <img src="apple.png" id="apples-display" class="apples-img" alt="3 алма">
+            <img src="basket.png" class="basket-img" alt="Себет">
+        </div>
+
+        <button class="check-btn" onclick="checkAnswers()">Тексеру</button>
+    </div>
+
+    <audio id="correctSound" src="correct.mp3"></audio>
+
+    <script>
+        function initGame() {
+            const line = document.getElementById('numberLine');
+            const apples = document.getElementById('apples-display');
+            const status = document.getElementById('status-text');
+            
+            line.innerHTML = '';
+            apples.style.display = 'none';
+            status.innerText = "Түсіп қалған сандарды жаз";
+            status.style.color = "black";
+
+            for (let i = 1; i <= 10; i++) {
+                const div = document.createElement('div');
+                div.className = 'num-item';
+
+                // Сұрақтарды көбейту (60% жағдайда сұрақ болады)
+                if (Math.random() > 0.4) {
+                    const input = document.createElement('input');
+                    input.type = 'number';
+                    input.dataset.answer = i;
+                    input.placeholder = '?';
+                    div.appendChild(input);
+                } else {
+                    div.innerText = i;
+                }
+                line.appendChild(div);
+            }
+        }
+
+        function checkAnswers() {
+            let win = true;
+            const inputs = document.querySelectorAll('input');
+            
+            if (inputs.length === 0) return;
+
+            inputs.forEach(inp => {
+                if (inp.value == inp.dataset.answer) {
+                    inp.style.color = "green";
+                    inp.style.borderBottomColor = "green";
+                } else {
+                    win = false;
+                    inp.style.color = "red";
+                    inp.style.borderBottomColor = "red";
+                }
+            });
+
+            if (win) {
+                document.getElementById('correctSound').play().catch(e => console.log("Дыбыс ойнатылмады"));
+                document.getElementById('apples-display').style.display = 'block';
+                document.getElementById('status-text').innerText = "Керемет! Дұрыс орындадың!";
+                document.getElementById('status-text').style.color = "green";
+            }
+        }
+
+        function refreshGame() {
+            initGame();
+        }
+
+        window.onload = initGame;
+    </script>
+</body>
+</html>

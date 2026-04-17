@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <title>Салыстыру Ойыны</title>
+    <style>
+        body {
+            background-color: white;
+            font-family: "Times New Roman", Times, serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* Навигация және Ұпайлар */
+        .header {
+            position: absolute;
+            top: 20px;
+            width: 90%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-nav {
+            font-size: 50px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 10px;
+        }
+
+        .score-board {
+            display: flex;
+            gap: 10px;
+        }
+
+        .dot {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            border: 3px solid #ddd;
+            background: white;
+            transition: 0.3s;
+        }
+
+        .dot.active {
+            background: #28a745;
+            border-color: #28a745;
+        }
+
+        /* Ойын алаңы */
+        .comparison-container {
+            display: flex;
+            align-items: center;
+            gap: 50px;
+            margin-top: 50px;
+        }
+
+        .side {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 200px;
+        }
+
+        .emoji-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            min-height: 150px;
+            font-size: 45px;
+            padding: 20px;
+            background: #fcfcfc;
+            border: 2px solid #eee;
+            border-radius: 20px;
+        }
+
+        .count-label {
+            font-size: 60px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        /* Операторлар */
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .btn-op {
+            width: 90px;
+            height: 90px;
+            font-size: 45px;
+            font-family: "Times New Roman";
+            border: 4px solid #eee;
+            border-radius: 20px;
+            background: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+
+        .btn-op.correct { background-color: #d4edda !important; border-color: #28a745 !important; }
+        .btn-op.wrong { background-color: #f8d7da !important; border-color: #dc3545 !important; }
+
+        /* Жеңіс терезесі */
+        #win-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: white;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <button class="btn-nav" onclick="location.href='page1.html'">⬅️</button>
+        <div class="score-board" id="scoreBoard">
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
+        <button class="btn-nav" onclick="resetGame()">🔄</button>
+    </div>
+
+    <h1 id="title-text" style="font-size: 32px;">Салыстыр және таңда</h1>
+
+    <div class="comparison-container">
+        <div class="side">
+            <div id="leftGrid" class="emoji-grid"></div>
+            <div id="leftNum" class="count-label">0</div>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn-op" onclick="checkAnswer(this, '>')">></button>
+            <button class="btn-op" onclick="checkAnswer(this, '=')">=</button>
+            <button class="btn-op" onclick="checkAnswer(this, '<')"><</button>
+        </div>
+
+        <div class="side">
+            <div id="rightGrid" class="emoji-grid"></div>
+            <div id="rightNum" class="count-label">0</div>
+        </div>
+    </div>
+
+    <div id="win-screen">
+        <h1 style="font-size: 70px;">🏆 Керемет!</h1>
+        <p style="font-size: 30px;">Сен 5 ұпай жинадың!</p>
+        <button onclick="resetGame()" style="font-size: 25px; padding: 15px 40px; cursor: pointer; font-family: 'Times New Roman';">Қайта бастау</button>
+    </div>
+
+    <audio id="soundCorrect" src="correct.mp3"></audio>
+    <audio id="soundWrong" src="wrong.mp3"></audio>
+
+    <script>
+        const veggies = ['🥬', '🥦', '🥕', '🥔', '🍅'];
+        const fruits = ['🍎', '🍊', '🍌', '🍇', '🍓'];
+        
+        let score = 0;
+        let leftVal, rightVal;
+        let isLocked = false;
+
+        function setupRound() {
+            isLocked = false;
+            document.querySelectorAll('.btn-op').forEach(b => b.className = 'btn-op');
+            
+            leftVal = Math.floor(Math.random() * 9) + 1;
+            rightVal = Math.floor(Math.random() * 9) + 1;
+
+            const lE = veggies[Math.floor(Math.random() * veggies.length)];
+            const rE = fruits[Math.floor(Math.random() * fruits.length)];
+
+            const lG = document.getElementById('leftGrid');
+            const rG = document.getElementById('rightGrid');
+            lG.innerHTML = ''; rG.innerHTML = '';
+
+            for(let i=0; i<leftVal; i++) lG.innerHTML += `<span>${lE}</span>`;
+            for(let i=0; i<rightVal; i++) rG.innerHTML += `<span>${rE}</span>`;
+
+            document.getElementById('leftNum').innerText = leftVal;
+            document.getElementById('rightNum').innerText = rightVal;
+        }
+
+        function checkAnswer(btn, choice) {
+            if(isLocked) return;
+            isLocked = true;
+
+            let correctSymbol = '';
+            if(leftVal > rightVal) correctSymbol = '>';
+            else if(leftVal < rightVal) correctSymbol = '<';
+            else correctSymbol = '=';
+
+            if(choice === correctSymbol) {
+                btn.classList.add('correct');
+                document.getElementById('soundCorrect').play().catch(()=>{});
+                score++;
+                updateDots();
+                
+                if(score >= 5) {
+                    setTimeout(() => { document.getElementById('win-screen').style.display = 'flex'; }, 600);
+                } else {
+                    setTimeout(setupRound, 1000);
+                }
+            } else {
+                btn.classList.add('wrong');
+                document.getElementById('soundWrong').play().catch(()=>{});
+                // Қате болса ұпайды сақтап қалу үшін score = 0 жолын алып тастауға болады
+                setTimeout(setupRound, 1000);
+            }
+        }
+
+        function updateDots() {
+            const dots = document.querySelectorAll('.dot');
+            dots.forEach((dot, i) => {
+                if(i < score) dot.classList.add('active');
+                else dot.classList.remove('active');
+            });
+        }
+
+        function resetGame() {
+            score = 0;
+            updateDots();
+            document.getElementById('win-screen').style.display = 'none';
+            setupRound();
+        }
+
+        window.onload = setupRound;
+    </script>
+</body>
+</html>

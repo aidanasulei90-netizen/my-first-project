@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kassa - Toleu</title>
+    <style>
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            overflow: hidden;
+            display: flex; justify-content: center; align-items: center;
+            background-color: #000;
+            font-family: Arial, sans-serif;
+        }
+
+        .game-container {
+            position: relative;
+            width: 100vw;
+            height: 56.25vw;
+            max-height: 100vh;
+            max-width: 177.78vh;
+            background: url('kassir_fon.jpg') no-repeat center center;
+            background-size: 100% 100%;
+        }
+
+        .bag {
+            position: absolute;
+            bottom: 1%;
+            right: 1%;
+            width: 33%;
+            z-index: 5;
+        }
+
+        .product-mini {
+            position: absolute;
+            bottom: 1%;
+            cursor: pointer;
+            transition: all 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 10;
+        }
+
+        #mini-apple { left: 62%; width: 10%; }
+        #mini-icecream { left: 70%; width: 10%; }
+        #mini-cheese { left: 54%; width: 10%; }
+
+        .in-bag {
+            left: 75% !important;
+            bottom: 15% !important;
+            transform: scale(0.5);
+            opacity: 0;
+        }
+
+        .terminal {
+            position: absolute;
+            bottom: 0%;
+            left: 33%;
+            width: 20%;
+            z-index: 11;
+        }
+
+        .card {
+            position: absolute;
+            bottom: 5%;
+            left: 5%;
+            width: 12%;
+            cursor: grab;
+            z-index: 20;
+            transition: transform 0.6s ease-in-out; /* Анимация уақыты */
+        }
+
+        /* Төленді хабарламасы - ТӨМЕН ТҮСІРІЛДІ */
+        #status-msg {
+            position: absolute;
+            top: 40%; /* 20%-дан 40%-ға өзгертілді */
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 128, 0, 0.9);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 20px;
+            font-size: 3vw;
+            display: none;
+            z-index: 100;
+        }
+
+        .controls {
+            position: absolute;
+            top: 5%;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 5%;
+            box-sizing: border-box;
+            z-index: 50;
+        }
+
+        .nav-btn {
+            background: white;
+            border: 2px solid #333;
+            border-radius: 50%;
+            width: 60px; height: 60px;
+            font-size: 30px;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <img src="bag.png" class="bag" id="shopping-bag">
+
+    <img src="apple.png" class="product-mini" id="mini-apple" onclick="moveToBag('mini-apple')">
+    <img src="icecream.png" class="product-mini" id="mini-icecream" onclick="moveToBag('mini-icecream')">
+    <img src="cheese.png" class="product-mini" id="mini-cheese" onclick="moveToBag('mini-cheese')">
+
+    <img src="terminal.png" class="terminal" id="pos-terminal">
+    <img src="kaspi_card.png" class="card" id="kaspi-card" draggable="true">
+
+    <div id="status-msg">✅ ТӨЛЕНДІ!✅</div>
+
+    <div class="controls">
+        <button class="nav-btn" onclick="location.href='page1.html'">⬅️</button>
+        <button class="nav-btn" onclick="location.reload()">🔄</button>
+    </div>
+</div>
+
+<audio id="scanSound" src="scan.mp3"></audio>
+<audio id="paySound" src="pay_ok.mp3"></audio>
+
+<script>
+    const scanSound = document.getElementById('scanSound');
+    const paySound = document.getElementById('paySound');
+    const card = document.getElementById('kaspi-card');
+    const terminal = document.getElementById('pos-terminal');
+
+    function moveToBag(id) {
+        const item = document.getElementById(id);
+        item.classList.add('in-bag');
+        if(scanSound) scanSound.play();
+    }
+
+    // Сүйреп апарғанда терминалдың үстінде қалуы үшін
+    card.addEventListener('dragend', function(e) {
+        let rect = terminal.getBoundingClientRect();
+        if (e.clientX > rect.left && e.clientX < rect.right && e.clientY > rect.top && e.clientY < rect.bottom) {
+            // Картаны терминалдың координаттарына дәл қою
+            card.style.left = rect.left + (rect.width / 4) + "px";
+            card.style.top = rect.top + (rect.height / 4) + "px";
+            paySuccess();
+        }
+    });
+
+    // Картаны басқанда терминалға дәл баруы
+    card.onclick = function() {
+        // translate мәндері экранға байланысты картаны терминалдың үстіне дәл апарады
+        card.style.transform = "translate(250%, -50%) scale(1.1)"; 
+        setTimeout(paySuccess, 600);
+    };
+
+    function paySuccess() {
+        if(paySound) paySound.play();
+        const msg = document.getElementById('status-msg');
+        msg.style.display = 'block';
+        
+        // location.href алынып тасталды, енді бет ауыспайды
+    }
+</script>
+
+</body>
+</html>

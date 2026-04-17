@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Дүкен ойыны</title>
+    <style>
+        body, html {
+            height: 100%;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image: url('1.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+
+        /* Көк глянец "Бастау" батырмасы */
+        .start-btn {
+            padding: 15px 40px;
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            text-transform: uppercase;
+            border-radius: 50px;
+            cursor: pointer;
+            border: 3px solid #004d99;
+            background: linear-gradient(180deg, #3399ff 0%, #0066cc 50%, #004080 100%);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4), inset 0 4px 10px rgba(255, 255, 255, 0.3);
+            z-index: 10;
+        }
+
+        /* Видео контейнері */
+        #video-container {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: black;
+            z-index: 20;
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        /* Оң жақ шеттегі "Келесі" батырмасы */
+        .next-btn {
+            display: none;
+            position: fixed;
+            right: 40px;
+            bottom: 40px;
+            font-size: 60px;
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            z-index: 30;
+            filter: drop-shadow(0 0 10px rgba(0,0,0,0.8));
+            transition: transform 0.2s;
+        }
+
+        .next-btn:hover {
+            transform: scale(1.2);
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="pop-sound" src="pop.mp3" preload="auto"></audio>
+
+    <button id="startBtn" class="start-btn" onclick="startExperience()">Бастау</button>
+
+    <div id="video-container">
+        <video id="myVideo">
+            <source src="video.mp4" type="video/mp4">
+        </video>
+        <button id="nextBtn" class="next-btn" onclick="goToNextPage()">➡️</button>
+    </div>
+
+    <script>
+        const videoContainer = document.getElementById('video-container');
+        const video = document.getElementById('myVideo');
+        const nextBtn = document.getElementById('nextBtn');
+        const startBtn = document.getElementById('startBtn');
+        const sound = document.getElementById('pop-sound');
+
+        // Бірінші батырманы басқанда
+        function startExperience() {
+            sound.play(); // Дыбыс шығады
+
+            startBtn.style.display = 'none';
+            videoContainer.style.display = 'block';
+
+            // Толық экранға өту
+            if (videoContainer.requestFullscreen) {
+                videoContainer.requestFullscreen();
+            } else if (videoContainer.webkitRequestFullscreen) {
+                videoContainer.webkitRequestFullscreen();
+            }
+
+            video.play();
+
+            // Батырма 1 секундтан кейін көрінеді
+            setTimeout(() => {
+                nextBtn.style.display = 'block';
+            }, 1000);
+        }
+
+        // Екінші (➡️) батырманы басқанда
+        function goToNextPage() {
+            sound.currentTime = 0; // Дыбысты басынан бастау (егер әлі бітпесе)
+            sound.play(); // Дыбыс шығады
+
+            // Дыбыс ойнап үлгеруі үшін азғантай кідіріспен келесі бетке өту
+            setTimeout(function() {
+                window.location.href = "page1.html";
+            }, 300);
+        }
+
+        // Видео аяқталғанда батырма міндетті түрде шығады
+        video.onended = function() {
+            nextBtn.style.display = 'block';
+        };
+    </script>
+
+</body>
+</html>
